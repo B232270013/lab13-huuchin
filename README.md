@@ -80,3 +80,18 @@ distance = 1
 ```
 
 Тест `lab = upper + distance` болгосноор бодит дуудлага `total_score(0, 41, 0, 0, 0)` болно. Хүлээлт нь `ValueError`, бодит үр дүн нь 41 учраас `Failed: DID NOT RAISE <class 'ValueError'>` гарсан. Спецификацид лабын оноо 0–40 боловч кодын шалгалт `lab > 50` гэж байгаа нь зөрчлийн шалтгаан. Буцаах утга 0–100 дотор байгаа тул зөвхөн нийлбэрийн муж шалгадаг шинж энэ жишээг илрүүлэхгүй; талбарын алдааны гэрээ илрүүлсэн. Энэ үе шатанд сөрөг жишээг нуух тэмдэглэгээ нэмээгүй, `calc.py`-г өөрчлөөгүй.
+
+## B2. Сөрөг жишээг тогтоож, хамралт хэмжсэн нь
+
+B1-ийн хумисан оролтыг `@example(values={"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}, distance=1)` гэж тестэд хадгалсан. Параметр бүрд тухайн талбарын заагийн нэг алхмын гаднах жишээг давтана; `above-lab-40` тохиолдолд яг `total_score(0, 41, 0, 0, 0)` дуудна.
+
+Зөвхөн `above-lab-40` параметрт `pytest.mark.xfail(strict=True, reason="Spec requires lab <= 40, but calc accepts lab=41..50")` тавьсан. Үлдсэн есөн талбар/талын алдааны гэрээ энгийн тест хэвээр. Нуугдсан алдааг засвал энэ параметр XPASS болж багц унах тул алдааны төлөв өөрчлөгдсөнийг анзаарах боломжтой. `calc.py` болон B1-ийн анхны улаан гаралтыг өөрчлөөгүй.
+
+```bash
+venv/bin/python -m pytest tests_hypothesis --cov=calc --cov-branch --cov-report=term-missing --cov-report=json:results/cov-hypothesis.json 2>&1 | tee results/pytest-hypothesis.txt
+venv/bin/python covpct.py results/cov-hypothesis.json
+```
+
+Үр дүн: **23 passed, 1 xfailed**. Line хамралт **39/39 = 100.0%**, Branch хамралт **30/30 = 100.0%**. Нотолгоо: [pytest-ийн гаралт](results/pytest-hypothesis.txt), [coverage JSON](results/cov-hypothesis.json), [covpct-ийн гаралт](results/covpct-hypothesis.txt). Энэ хэмжилтэд хүлээгдсэн алдаатай тестийн ажиллуулсан мөр, салаа мөн орсон.
+
+Дахин давтагдах байдлыг тусад нь шалгахдаа Hypothesis-ийн `database=None`, `phases=(Phase.explicit,)` тохиргоогоор зөвхөн `above-lab-40` тестийг ажиллуулсан. Санамсаргүй үүсгэлт болон өмнөх жишээний санг ашиглаагүй ч **1 xfailed** болсон нь `@example` дангаараа олдсон алдааг давтан илрүүлж байгааг харуулна. [Дахин ажиллуулалтын гаралт](results/hypothesis-example-replay.txt)-д pytest-ийг Python-оос дуудахаас өмнө Hypothesis импортолсонтой холбоотой assert rewrite-ийн хоёр анхааруулга мөн хадгалагдсан.

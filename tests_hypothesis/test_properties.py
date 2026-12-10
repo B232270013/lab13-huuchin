@@ -1,7 +1,7 @@
 """Properties derived from the specification in calc.py's module docstring."""
 
 import pytest
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 
 import calc
 
@@ -97,8 +97,28 @@ def test_total_score_matches_component_sum(values):
     assert calc.total_score(**values) == sum(values.values())
 
 
-@pytest.mark.parametrize("field,upper", LIMITS.items())
-@pytest.mark.parametrize("side", ["below", "above"])
+@pytest.mark.parametrize(
+    "field,upper,side",
+    [
+        pytest.param(
+            field,
+            upper,
+            side,
+            id=f"{side}-{field}-{upper}",
+            marks=(
+                pytest.mark.xfail(
+                    strict=True,
+                    reason="Spec requires lab <= 40, but calc accepts lab=41..50",
+                )
+                if field == "lab" and side == "above"
+                else ()
+            ),
+        )
+        for side in ("below", "above")
+        for field, upper in LIMITS.items()
+    ],
+)
+@example(values={"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}, distance=1)
 @given(values=TOTAL_INPUTS, distance=st.integers(1, 1000))
 def test_total_score_rejects_each_invalid_field(field, upper, side, values, distance):
     # Exactly one field is invalid; every other field stays within the spec.
