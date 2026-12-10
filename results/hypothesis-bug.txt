@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-8.4.2, pluggy-1.7.0
+rootdir: /home/sha/Documents/F.CSA313/lab13/lab13-autogen
+configfile: pyproject.toml
+plugins: hypothesis-6.170.36, platformdirs-4.14.10, cov-7.1.0
+collected 24 items
+
+tests_hypothesis/test_properties.py ....................F...             [100%]
+
+=================================== FAILURES ===================================
+__________ test_total_score_rejects_each_invalid_field[above-lab-40] ___________
+
+field = 'lab', upper = 40, side = 'above'
+
+    @pytest.mark.parametrize("field,upper", LIMITS.items())
+>   @pytest.mark.parametrize("side", ["below", "above"])
+                   ^^^^^^^^^^^^^^^^^^^^^
+
+tests_hypothesis/test_properties.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+field = 'lab', upper = 40, side = 'above'
+values = {'att': 0, 'exam': 0, 'lab': 41, 'quiz1': 0, ...}, distance = 1
+
+    @pytest.mark.parametrize("field,upper", LIMITS.items())
+    @pytest.mark.parametrize("side", ["below", "above"])
+    @given(values=TOTAL_INPUTS, distance=st.integers(1, 1000))
+    def test_total_score_rejects_each_invalid_field(field, upper, side, values, distance):
+        # Exactly one field is invalid; every other field stays within the spec.
+        values = dict(values)
+        values[field] = -distance if side == "below" else upper + distance
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+E       Failing test case: test_total_score_rejects_each_invalid_field(
+E           field='lab',
+E           upper=40,
+E           side='above',
+E           values={'att': 0,
+E               'lab': 0,
+E               'quiz1': 0,
+E               'quiz2': 0,
+E               'exam': 0},  # or any other generated value
+E           distance=1,
+E       )
+E       Explanation:
+E           These lines were always and only run by failing test cases:
+E               /home/sha/Documents/F.CSA313/lab13/lab13-autogen/calc.py:64
+
+tests_hypothesis/test_properties.py:107: Failed
+================================== Hypothesis ==================================
+`git apply .hypothesis/patches/2026-12-10--c113ae87.patch` to add failing test cases to your code.
+=========================== short test summary info ============================
+FAILED tests_hypothesis/test_properties.py::test_total_score_rejects_each_invalid_field[above-lab-40]
+========================= 1 failed, 23 passed in 1.48s =========================
